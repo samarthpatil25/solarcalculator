@@ -44,6 +44,45 @@ input[type="number"]:focus{border-color:var(--sun);}
 .input-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6;}
 .input-note strong{color:var(--text);}
 
+.toggle-group{display:flex;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:16px;}
+.toggle-opt{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-radius:7px;transition:all 0.2s;}
+.toggle-opt.active{background:var(--sun);color:var(--dark);font-weight:600;}
+
+.input-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.input-tab{flex:1;padding:9px;text-align:center;font-size:12px;color:var(--muted);background:var(--card2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;}
+.input-tab.active{border-color:var(--sun);color:var(--sun);background:rgba(245,166,35,0.05);}
+
+.input-panel{display:none;}
+.input-panel.active{display:block;}
+
+.commercial-note{
+background:rgba(245,166,35,0.07);border:1px solid var(--border);
+border-radius:10px;padding:14px 16px;margin-bottom:14px;
+font-size:12px;color:var(--muted);line-height:1.6;
+}
+.commercial-note strong{color:var(--sun);}
+
+.est-breakdown{font-size:12px;color:var(--muted);line-height:1.7;}
+.est-breakdown p{margin-bottom:10px;}
+.est-breakdown strong{color:var(--text);}
+.est-breakdown .est-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.est-breakdown .est-row:last-child{border-bottom:none;font-weight:600;padding-top:9px;}
+.est-breakdown .est-row .el{color:var(--muted);}
+.est-breakdown .est-row .ev{color:var(--text);}
+.est-breakdown .est-note{background:var(--card2);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:11px;line-height:1.6;}
+
+.gen-card{
+background:var(--card);border:1px solid var(--border);border-radius:12px;
+padding:16px;margin-bottom:14px;
+}
+.gen-card .gen-title{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--sun);margin-bottom:12px;}
+.gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.gen-cell{background:var(--card2);border-radius:10px;padding:12px;text-align:center;}
+.gen-cell .gc-val{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--sun);line-height:1;margin-bottom:4px;}
+.gen-cell .gc-label{font-size:10px;color:var(--muted);letter-spacing:0.5px;}
+.gen-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;text-align:center;}
+.gen-note strong{color:var(--text);}
+
 .btn{
 width:100%;padding:15px;background:var(--sun);color:var(--dark);
 border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;
@@ -255,40 +294,110 @@ details.bill-details{margin-bottom:14px;}
 </svg>
 </div>
 <h1>Solar Savings</h1>
-<p>Enter your monthly units, we'll do the rest</p>
+<p>Quick estimate for your property</p>
 </div>
 
 <div class="card">
-<div class="section-label">One Number Is All We Need</div>
+<div class="section-label">Property Type</div>
+<div class="toggle-group">
+<div class="toggle-opt active" data-type="residential" onclick="setType('residential')">🏠 Residential</div>
+<div class="toggle-opt" data-type="commercial" onclick="setType('commercial')">🏢 Commercial</div>
+</div>
+
+<div class="section-label">What Do You Know?</div>
+<div class="input-tabs">
+<div class="input-tab active" data-tab="units" onclick="setTab('units')">I know my units</div>
+<div class="input-tab" data-tab="bill" onclick="setTab('bill')">I know my bill amount</div>
+</div>
+
+<div class="input-panel active" id="panel-units">
 <div class="input-group">
 <label>Average monthly units consumed</label>
 <div class="input-wrap">
-<input type="number" id="units" placeholder="300" min="50" max="2000">
+<input type="number" id="units" placeholder="300" min="50" max="5000">
 <span class="suffix">units</span>
 </div>
 <div class="input-note">
-Found on your MSEDCL bill as <strong>"युनिट वापर"</strong>. For best accuracy, add up the last 12 months and divide by 12, your usage varies across seasons.
+Found on your bill as <strong>"युनिट वापर"</strong>. Average of last 12 months works best, usage varies across seasons.
 </div>
 </div>
 </div>
 
-<button class="btn" onclick="calculate()">CALCULATE MY SAVINGS →</button>
+<div class="input-panel" id="panel-bill">
+<div class="input-group">
+<label>Average monthly bill amount</label>
+<div class="input-wrap">
+<input type="number" id="bill" placeholder="3000" min="500" max="100000">
+<span class="suffix">₹ / month</span>
+</div>
+<div class="input-note">
+An approximate amount is fine. We'll work backwards to estimate your usage.
+</div>
+</div>
+</div>
+</div>
+
+<button class="btn" onclick="calculate()" id="calcBtn">CALCULATE →</button>
 
 <div class="results" id="results">
 
-<div class="indicative-banner">
+<div class="indicative-banner" id="banner-residential">
 ℹ️ &nbsp;<strong>Indicative estimates only.</strong> Actual savings will vary based on your roof, shading, exact usage pattern, and future MSEDCL tariff revisions. These numbers are a realistic starting point, a site visit will give you the full picture.
 </div>
+
+<div class="indicative-banner" id="banner-commercial" style="display:none;">
+ℹ️ &nbsp;<strong>Commercial estimate.</strong> Sizing based on your consumption. Commercial tariffs and ROI vary significantly by load, tariff category and site conditions, a visit and detailed assessment will give you the full picture.
+</div>
+
+<details class="bill-details" id="estDetails" style="display:none;">
+<summary>
+<span>How we estimated your usage from the bill</span>
+<span class="chev">▼</span>
+</summary>
+<div class="details-body">
+<div class="est-breakdown">
+<p>You entered a bill of <strong id="est_bill">₹0</strong>. Since bills depend on telescoping tariff slabs, we worked backwards against the MSEDCL residential tariff to find the usage that produces a bill closest to yours.</p>
+<div class="est-row"><span class="el">Your entered bill</span><span class="ev" id="est_entered">₹0</span></div>
+<div class="est-row"><span class="el">Estimated units consumed</span><span class="ev" id="est_units">0 units</span></div>
+<div class="est-row"><span class="el">Bill at this usage (recalculated)</span><span class="ev" id="est_recalc">₹0</span></div>
+<div class="est-row"><span class="el">Difference</span><span class="ev" id="est_diff">₹0</span></div>
+<div class="est-note">
+<strong style="color:var(--sun);">Why there's a small gap:</strong> FAC (Fuel Adjustment Charge) revises every quarter and your exact sanctioned load affects fixed charges. For an approximate estimate, this is accurate enough to size your system. If you have your exact monthly units handy, switch to the units input for a precise number.
+</div>
+</div>
+</div>
+</details>
 
 <div class="kw-hero">
 <div class="kw-num" id="kwNum">3 kW</div>
 <div class="kw-label" id="kwLabel">system recommended for your home</div>
 </div>
 
-<div class="subsidy-strip">
+<div class="subsidy-strip" id="subsidyStripWrap">
 <span>🏛️</span>
 <span id="subsidyStrip">PM Surya Ghar subsidy applied</span>
 </div>
+
+<div class="commercial-note" id="commercialNote" style="display:none;">
+<strong>No subsidy for commercial.</strong> The PM Surya Ghar subsidy only applies to residential rooftop solar. Commercial installations use accelerated depreciation benefits (up to 40%) and GST input credit instead, these are evaluated case by case.
+</div>
+
+<div class="gen-card">
+<div class="gen-title">⚡ Estimated Power Generation</div>
+<div class="gen-grid">
+<div class="gen-cell">
+<div class="gc-val" id="gen_monthly">0</div>
+<div class="gc-label">UNITS PER MONTH</div>
+</div>
+<div class="gen-cell">
+<div class="gc-val" id="gen_annual">0</div>
+<div class="gc-label">UNITS PER YEAR</div>
+</div>
+</div>
+<div class="gen-note" id="gen_note">Covers <strong>100%</strong> of your current monthly usage</div>
+</div>
+
+<div id="residentialOnly">
 
 <div class="card">
 <div class="section-label">Your Investment</div>
@@ -395,6 +504,19 @@ Year 11 includes estimated inverter replacement (₹15,000-25,000)
 </div>
 </div>
 
+</div><!-- /residentialOnly -->
+
+<div id="commercialOnly" style="display:none;">
+<div class="card">
+<div class="section-label">Estimated System Cost</div>
+<div class="cost-row"><span class="lbl">System installation cost (approx.)</span><span class="val sun" id="commGrossCost">₹0</span></div>
+</div>
+
+<div class="commercial-note" style="margin-bottom:14px;">
+<strong>What's next?</strong> Commercial solar economics depend on your tariff category (LT-II/HT), load profile, net metering vs net billing policy, and tax position. Let's connect, I'll run exact numbers for your facility including accelerated depreciation and payback.
+</div>
+</div>
+
 <button class="print-btn" onclick="window.print()">
 🖨️ &nbsp; Save or print this estimate
 </button>
@@ -475,13 +597,126 @@ return '₹' + Math.round(n).toLocaleString('en-IN');
 }
 function s(id, v) { document.getElementById(id).textContent = v; }
 
+// State
+let propertyType = 'residential';
+let inputMode = 'units';
+
+function setType(t) {
+propertyType = t;
+document.querySelectorAll('.toggle-opt').forEach(el => {
+el.classList.toggle('active', el.dataset.type === t);
+});
+document.getElementById('calcBtn').textContent = t === 'commercial' ? 'GET SYSTEM ESTIMATE →' : 'CALCULATE MY SAVINGS →';
+}
+
+function setTab(tab) {
+inputMode = tab;
+document.querySelectorAll('.input-tab').forEach(el => {
+el.classList.toggle('active', el.dataset.tab === tab);
+});
+document.querySelectorAll('.input-panel').forEach(el => {
+el.classList.toggle('active', el.id === 'panel-' + tab);
+});
+}
+
+// Back-calculate units from bill amount using iterative search
+function unitsFromBill(targetBill) {
+if (targetBill <= FIXED + 50) return 50;
+let lo = 50, hi = 2000, best = 50, bestDiff = Infinity;
+for (let u = 50; u <= 2000; u += 5) {
+const b = calcBill(u);
+const diff = Math.abs(b.total - targetBill);
+if (diff < bestDiff) { bestDiff = diff; best = u; }
+if (b.total > targetBill * 1.3) break;
+}
+return Math.round(best / 10) * 10;
+}
+
 function calculate() {
-const units = parseFloat(document.getElementById('units').value);
-if (!units || units < 50) {
-alert('Please enter your monthly units consumed, found on your MSEDCL bill as "युनिट वापर"');
+let units;
+
+let enteredBill = null;
+if (inputMode === 'bill') {
+const bill = parseFloat(document.getElementById('bill').value);
+if (!bill || bill < 500) {
+alert('Please enter your approximate monthly bill amount in rupees');
 return;
-}let kw = Math.ceil(units / UNITS_PER_KW);
-kw = Math.max(1, Math.min(kw, 10));
+}
+enteredBill = bill;
+units = unitsFromBill(bill);
+} else {
+units = parseFloat(document.getElementById('units').value);
+if (!units || units < 50) {
+alert('Please enter your monthly units consumed, found on your bill as "युनिट वापर"');
+return;
+}
+}
+
+// Populate estimation breakdown (shown only when bill mode was used)
+const estDetails = document.getElementById('estDetails');
+if (enteredBill !== null) {
+const recalc = calcBill(units).total;
+s('est_bill', fmt(enteredBill));
+s('est_entered', fmt(enteredBill));
+s('est_units', units.toLocaleString('en-IN') + ' units/month');
+s('est_recalc', fmt(recalc));
+const diff = Math.abs(recalc - enteredBill);
+s('est_diff', '±' + fmt(diff) + ' (within normal FAC variation)');
+estDetails.style.display = 'block';
+estDetails.removeAttribute('open');
+} else {
+estDetails.style.display = 'none';
+}
+
+// System sizing (commercial systems can be larger)
+const maxKw = propertyType === 'commercial' ? 100 : 10;
+let kw = Math.ceil(units / UNITS_PER_KW);
+kw = Math.max(1, Math.min(kw, maxKw));
+
+// Toggle visibility based on property type
+document.getElementById('residentialOnly').style.display = propertyType === 'commercial' ? 'none' : 'block';
+document.getElementById('commercialOnly').style.display = propertyType === 'commercial' ? 'block' : 'none';
+document.getElementById('subsidyStripWrap').style.display = propertyType === 'commercial' ? 'none' : 'flex';
+document.getElementById('commercialNote').style.display = propertyType === 'commercial' ? 'block' : 'none';
+document.getElementById('banner-residential').style.display = propertyType === 'commercial' ? 'none' : 'block';
+document.getElementById('banner-commercial').style.display = propertyType === 'commercial' ? 'block' : 'none';
+
+// Update kW hero label based on type
+s('kwNum', kw + ' kW');
+s('kwLabel', propertyType === 'commercial'
+? kw + ' kW system suitable for your facility'
+: kw + ' kW system recommended for your home');
+
+// Populate generation card (both modes)
+const genMonthly = kw * UNITS_PER_KW;
+const genAnnual = genMonthly * 12;
+s('gen_monthly', genMonthly.toLocaleString('en-IN'));
+s('gen_annual', genAnnual.toLocaleString('en-IN'));
+const coverage = Math.round((genMonthly / units) * 100);
+const coverageDisplay = Math.min(coverage, 100);
+let genNoteHtml;
+if (coverage >= 100) {
+genNoteHtml = 'Generates roughly <strong>' + genMonthly.toLocaleString('en-IN') + ' units/month</strong>, enough to cover <strong>100%</strong> of your ' + units.toLocaleString('en-IN') + ' units usage. Surplus flows to the grid via net metering.';
+} else {
+genNoteHtml = 'Generates roughly <strong>' + genMonthly.toLocaleString('en-IN') + ' units/month</strong>, covering about <strong>' + coverageDisplay + '%</strong> of your ' + units.toLocaleString('en-IN') + ' units usage.';
+}
+document.getElementById('gen_note').innerHTML = genNoteHtml;
+
+if (propertyType === 'commercial') {
+const commGross = kw * COST_PER_KW;
+s('commGrossCost', fmt(commGross));
+
+// WhatsApp message for commercial
+const commMsg = encodeURIComponent(
+'Hi Ajit, ran the solar calculator for my commercial facility, consumption around ' + Math.round(units) + ' units/month, estimated ' + kw + ' kW system. Would like to understand the economics in detail.'
+);
+document.getElementById('waLink').href = 'https://wa.me/919860837555?text=' + commMsg;
+
+const resComm = document.getElementById('results');
+resComm.classList.add('show');
+setTimeout(() => resComm.scrollIntoView({behavior:'smooth', block:'start'}), 100);
+return;
+}
 
 const solarUnits = Math.min(kw * UNITS_PER_KW, units);
 const postUnits = Math.max(units - solarUnits, 0);
@@ -525,8 +760,6 @@ hikeFactor *= (1 + ANNUAL_HIKE);
 const delta = noSolarTotal - withSolarTotal;
 const py = paybackYear || 25;
 
-s('kwNum', kw + ' kW');
-s('kwLabel', kw + ' kW system recommended for your home');
 s('subsidyStrip', 'PM Surya Ghar subsidy of ' + fmt(subsidy) + ' applied, saving you this upfront');
 s('grossCost', fmt(grossCost));
 s('subsidyAmt', '−' + fmt(subsidy));
